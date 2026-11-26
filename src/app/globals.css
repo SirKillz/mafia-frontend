@@ -3,3 +3,19 @@
     margin: 0;
     box-sizing: border-box;
   }
+
+  :root {
+    --mafia: #F21B3F;
+    --consigliere: #D84727;
+    --mafia-boss: #042A2B;
+    --enforcer: #A4243B;
+    --spy: #29BF12;
+    --medic: #FB6376;
+    --assassin: #FF9914;
+    --daytime: #FDFCDC;
+    --night: #3F3F37;
+    --cop: #92898A;
+    --innocent: #08BDBD;
+    --attorney: #591F0A;
+    --guild-member: #fcc33f;
+  }
