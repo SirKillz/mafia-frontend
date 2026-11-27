@@ -13,10 +13,14 @@ export const metadata: Metadata = {
   description: "Enjoy!",
 };
 
+import { Providers } from "./providers";
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={specialElite.variable}>
-      <body>{children}</body>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
