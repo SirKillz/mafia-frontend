@@ -19,3 +19,7 @@
     --attorney: #591F0A;
     --guild-member: #fcc33f;
   }
+
+  body {
+    font-family: var(--font-special-elite), monospace;
+  }
