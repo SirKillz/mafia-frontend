@@ -4,14 +4,18 @@ import { Box } from "@mui/material"
 
 type Props = {
     children: React.ReactNode
+    backgroundColor?: string
 }
 
-export default function DynamicPage({ children }: Props) {
+export default function DynamicPage({ children, backgroundColor }: Props) {
     return (
         <Box sx={{
             display: "flex",
             flexDirection: "column",
             alignItems: "center",
+            minHeight: "100vh",
+            padding: "1rem",
+            backgroundColor: backgroundColor || "var(--background)",
         }}>
             {children}
         </Box>
