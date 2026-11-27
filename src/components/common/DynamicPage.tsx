@@ -14,7 +14,7 @@ export default function DynamicPage({ children, backgroundColor }: Props) {
             flexDirection: "column",
             alignItems: "center",
             minHeight: "100vh",
-            padding: "1rem",
+            padding: "1.5rem",
             backgroundColor: backgroundColor || "var(--background)",
         }}>
             {children}
