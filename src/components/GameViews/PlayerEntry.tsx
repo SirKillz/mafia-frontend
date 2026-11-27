@@ -1,6 +1,7 @@
 "use client"
 
-import { Box, Typography, Alert } from "@mui/material"
+import { useState } from "react"
+import { Box, Stack, Typography, Alert, TextField, MenuItem, Button } from "@mui/material"
 
 import DynamicPage from "../common/DynamicPage"
 import GenericLoading from "../common/GenericLoading"
@@ -10,11 +11,30 @@ import { useGetPlayers } from "@/hooks/players"
 
 export default function PlayerEntryView() {
 
+    const [numberOfPlayersInput, setNumberOfPlayersInput] = useState("0")
+    const [mafiaKillPower, setMafiaKillPower] = useState<number | "">(1)
+    const [selectedPlayers, setSelectedPlayers] = useState<string[]>([])
+    const [newPlayerNames, setNewPlayerNames] = useState<string[]>([])
+
     const {
         isPending: isGettingPlayers,
         isError: isErrorGettingPlayers,
         data: players,
     } = useGetPlayers({ enabled: true })
+
+    const updateNumberOfPlayers = (value: string) => {
+        setNumberOfPlayersInput(value)
+        if (value === "") return
+        const count = Math.max(0, Number.parseInt(value, 10) || 0)
+        setSelectedPlayers((current) => Array.from({ length: count }, (_, index) => current[index] ?? "NEW"))
+        setNewPlayerNames((current) => Array.from({ length: count }, (_, index) => current[index] ?? ""))
+    }
+
+    const numberOfPlayers = Math.max(0, Number.parseInt(numberOfPlayersInput, 10) || 0)
+
+    const playerNames = selectedPlayers
+        .map((selectedPlayer, index) => selectedPlayer === "NEW" ? newPlayerNames[index]?.trim() ?? "" : selectedPlayer)
+        .filter((name) => name.length > 0)
 
     return (
         <DynamicPage
@@ -46,8 +66,81 @@ export default function PlayerEntryView() {
                 >
                     Error fetching players!
                 </Alert>}
-            
-            
+
+            <Stack
+                component="form"
+                spacing={2}
+                sx={{
+                    mt: 3,
+                    width: "100%",
+                    maxWidth: 800,
+                    "& .MuiInputLabel-root": { color: "white" },
+                    "& .MuiInputBase-input": { color: "white" },
+                    "& .MuiSelect-icon": { color: "white" },
+                    "& .MuiOutlinedInput-notchedOutline": { borderColor: "white" },
+                    "& .MuiOutlinedInput-root:hover .MuiOutlinedInput-notchedOutline": { borderColor: "white" },
+                    "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "white" },
+                    "& .MuiInputLabel-root.Mui-focused": { color: "white" },
+                }}
+                onSubmit={(event) => {
+                    event.preventDefault()
+                    console.log(playerNames)
+                }}
+            >
+                <TextField
+                    label="Number Of Players"
+                    type="number"
+                    value={numberOfPlayersInput}
+                    onChange={(event) => updateNumberOfPlayers(event.target.value)}
+                    slotProps={{ htmlInput: { min: 0, step: 1 } }}
+                />
+                <TextField
+                    label="Mafia Kill Power"
+                    type="number"
+                    value={mafiaKillPower}
+                    onChange={(event) => {
+                        const value = event.target.value
+                        setMafiaKillPower(value === "" ? "" : Math.min(3, Math.max(1, Number.parseInt(value, 10) || 1)))
+                    }}
+                    slotProps={{ htmlInput: { min: 1, max: 3, step: 1 } }}
+                />
+
+                {Array.from({ length: numberOfPlayers }, (_, index) => (
+                    <Stack key={index} direction="row" spacing={1}>
+                        <TextField
+                            select
+                            label={`Player ${index + 1}`}
+                            value={selectedPlayers[index] ?? "NEW"}
+                            onChange={(event) => setSelectedPlayers((current) => current.map((player, playerIndex) => playerIndex === index ? event.target.value : player))}
+                            sx={{ flex: 1 }}
+                        >
+                            <MenuItem value="NEW">NEW</MenuItem>
+                            {players?.map((player) => (
+                                <MenuItem
+                                    key={player.player_id}
+                                    value={player.name}
+                                    disabled={selectedPlayers.some((selected, playerIndex) => playerIndex !== index && selected === player.name)}
+                                >
+                                    {player.name}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        {(selectedPlayers[index] ?? "NEW") === "NEW" && (
+                            <TextField
+                                label="New player name"
+                                value={newPlayerNames[index] ?? ""}
+                                onChange={(event) => setNewPlayerNames((current) => current.map((name, nameIndex) => nameIndex === index ? event.target.value : name))}
+                                sx={{ flex: 1 }}
+                            />
+                        )}
+                    </Stack>
+                ))}
+                {playerNames.length > 0 && (
+                    <Button type="submit" variant="contained">
+                        To Role Entry
+                    </Button>
+                )}
+            </Stack>
         </DynamicPage>
     )
 }
