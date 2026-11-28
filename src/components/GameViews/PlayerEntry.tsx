@@ -1,12 +1,14 @@
 "use client"
 
 import { useState } from "react"
-import { Box, Stack, Typography, Alert, TextField, MenuItem, Button } from "@mui/material"
+import { Box, Stack, Alert, TextField, MenuItem, Button } from "@mui/material"
 
 import DynamicPage from "../common/DynamicPage"
 import GenericLoading from "../common/GenericLoading"
+import ViewTitle from "../common/ViewTitle"
 
 import { useGetPlayers } from "@/hooks/players"
+import useGameViewStore from "@/store/gameViewStore"
 
 import { createPlayers } from "@/game/services/player"
 import { PLAYERS } from "@/game/objModules/players"
@@ -18,6 +20,7 @@ export default function PlayerEntryView() {
     const [mafiaKillPower, setMafiaKillPower] = useState<number | "">(1)
     const [selectedPlayers, setSelectedPlayers] = useState<string[]>([])
     const [newPlayerNames, setNewPlayerNames] = useState<string[]>([])
+    const updateView = useGameViewStore((state) => state.updateView)
 
     const {
         isPending: isGettingPlayers,
@@ -44,15 +47,7 @@ export default function PlayerEntryView() {
             backgroundColor="var(--mafia)"
         >
             <Box>
-                <Typography 
-                    variant="h2" 
-                    sx={{ 
-                        color: "white",
-                        fontFamily: "var(--font-special-elite)", 
-                    }}
-                >
-                        Player Entry & Rules
-                </Typography>
+                <ViewTitle title="Player Entry & Rules"/>
             </Box>
 
             {isGettingPlayers &&
@@ -92,6 +87,7 @@ export default function PlayerEntryView() {
                     console.log(playerNames)
                     createPlayers(playerNames)
                     console.log(PLAYERS)
+                    updateView("Role Entry");
                 }}
             >
                 <TextField
