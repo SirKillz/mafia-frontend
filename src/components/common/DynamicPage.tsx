@@ -16,6 +16,7 @@ export default function DynamicPage({ children, backgroundColor }: Props) {
             minHeight: "100vh",
             padding: "1.5rem",
             backgroundColor: backgroundColor || "var(--background)",
+            gap: "1rem",
         }}>
             {children}
         </Box>
