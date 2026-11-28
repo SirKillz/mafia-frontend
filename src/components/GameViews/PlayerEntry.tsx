@@ -8,6 +8,9 @@ import GenericLoading from "../common/GenericLoading"
 
 import { useGetPlayers } from "@/hooks/players"
 
+import { createPlayers } from "@/game/services/player"
+import { PLAYERS } from "@/game/objModules/players"
+
 
 export default function PlayerEntryView() {
 
@@ -82,9 +85,13 @@ export default function PlayerEntryView() {
                     "& .MuiOutlinedInput-root.Mui-focused .MuiOutlinedInput-notchedOutline": { borderColor: "white" },
                     "& .MuiInputLabel-root.Mui-focused": { color: "white" },
                 }}
+
+                // Handle form submission
                 onSubmit={(event) => {
                     event.preventDefault()
                     console.log(playerNames)
+                    createPlayers(playerNames)
+                    console.log(PLAYERS)
                 }}
             >
                 <TextField
