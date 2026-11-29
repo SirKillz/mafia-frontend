@@ -1,21 +1,12 @@
+import { Role } from "./role"
+
 export type Player = {
 
     // Received at Creation
     name: string
     id: string
 
-    role: 
-        "Innocent" |
-        "Spy" |
-        "Medic" | 
-        "Assassin" |
-        "Attorney" |
-        "Guild Member" |
-        "Undercover Cop" |
-        "Mafia" | 
-        "Mafia Boss" |
-        "Consigliere" |
-        "Enforcer"
+    role: Role
 
     isAlive: boolean
     canPerformAction: boolean
@@ -31,4 +22,9 @@ export type Player = {
     medicSavePercentage: boolean[]
     medicSelfSavePercentage: boolean[]
     assassinHitPercentage: boolean[]
+}
+
+export type PlayerRoleUpdatePayload = {
+    playerId: string
+    role: Role
 }

@@ -4,6 +4,7 @@ import useGameViewStore from "@/store/gameViewStore"
 
 import PlayerEntryView from "@/components/GameViews/PlayerEntry"
 import RoleEntryView from "@/components/GameViews/RoleEntry"
+import DaytimeView from "@/components/GameViews/Day"
 
 export default function Game() {
 
@@ -15,6 +16,8 @@ export default function Game() {
                 return <PlayerEntryView />
             case "Role Entry":
                 return <RoleEntryView />
+            case "Day":
+                return <DaytimeView />
             default:
                 return <></>
         }

@@ -11,6 +11,9 @@ import ViewTitle from "../common/ViewTitle";
 import { PLAYERS } from "@/game/objModules/players";
 import type { Player } from "@/game/types/player";
 
+import { updatePlayerRoles } from "@/game/services/player";
+import { updatePlayerCounts } from "@/game/services/game";
+
 function RoleGuide() {
     return (
         <Stack
@@ -236,14 +239,25 @@ export default function RoleEntryView() {
                     maxWidth: 800,
                     alignItems: { xs: "stretch", sm: "center" },
                 }}
+
+                // FORM SUBMISSION
                 onSubmit={(event) => {
                     event.preventDefault();
-                    const playerRoles = PLAYERS.map((player) => ({
+                    const playerRoleUpdates = PLAYERS.map((player) => ({
                         playerId: player.id,
                         role: selectedRoles[player.id],
                     }));
 
-                    console.log(playerRoles);
+                    console.log(playerRoleUpdates);
+
+                    // Update Player Roles
+                    updatePlayerRoles(playerRoleUpdates);
+
+                    // Update the initial Player Counts to properly display during "Day 0"
+                    updatePlayerCounts();
+
+                    // Transition to Daytime
+                    updateView("Day");
                 }}
             >
                 {PLAYERS.map((player) => {

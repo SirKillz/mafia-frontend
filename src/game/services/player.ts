@@ -1,4 +1,4 @@
-import {Player} from '../types/player'
+import {Player, PlayerRoleUpdatePayload} from '../types/player'
 
 import { PLAYERS } from '../objModules/players'
 
@@ -29,4 +29,32 @@ function getPlayerNames(): string[] {
     return PLAYERS.map(player => player.name);
 }
 
-export { createPlayers, getPlayerNames }
+function getPlayerById(id: string): Player | undefined {
+    return PLAYERS.find(player => player.id === id);
+}
+
+function updatePlayerRoles(roleUpdates: PlayerRoleUpdatePayload[]) {
+    roleUpdates.forEach(update => {
+        const player = getPlayerById(update.playerId);
+        if (player) {
+            player.role = update.role;
+        }
+    })
+}
+
+function killPlayersByIds(playerIds: string[]) {
+    playerIds.forEach(id => {
+        const player = getPlayerById(id);
+        if (player) {
+            player.isAlive = false;
+        }
+    })
+}
+
+export { 
+    createPlayers, 
+    getPlayerNames,
+    getPlayerById,
+    updatePlayerRoles,
+    killPlayersByIds
+}
