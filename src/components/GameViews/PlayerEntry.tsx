@@ -12,12 +12,13 @@ import useGameViewStore from "@/store/gameViewStore"
 
 import { createPlayers, getPlayerNames } from "@/game/services/player"
 import { PLAYERS } from "@/game/objModules/players"
+import { GAME } from "@/game/objModules/mafiaGame"
 
 
 export default function PlayerEntryView() {
 
     const [numberOfPlayersInput, setNumberOfPlayersInput] = useState(String(getPlayerNames().length))
-    const [mafiaKillPower, setMafiaKillPower] = useState<number | "">(1)
+    const [mafiaKillPower, setMafiaKillPower] = useState<number | "">(GAME.initialMafiaKillPower)
     const [selectedPlayers, setSelectedPlayers] = useState<string[]>(getPlayerNames())
     const [newPlayerNames, setNewPlayerNames] = useState<string[]>([])
     const updateView = useGameViewStore((state) => state.updateView)
@@ -84,9 +85,16 @@ export default function PlayerEntryView() {
                 // Handle form submission
                 onSubmit={(event) => {
                     event.preventDefault()
-                    console.log(playerNames)
+
+                    // Create the players
                     createPlayers(playerNames)
                     console.log(PLAYERS)
+
+                    // Update the Kill Power
+                    GAME.initialMafiaKillPower = Number(mafiaKillPower);
+                    GAME.currentMafiaKillPower = Number(mafiaKillPower);
+
+                    // Progress to the Role Entry view
                     updateView("Role Entry");
                 }}
             >
