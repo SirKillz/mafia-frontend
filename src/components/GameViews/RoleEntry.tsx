@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Alert, Stack, Box, Typography, Select, MenuItem, Button } from "@mui/material";
 
+import useGameViewStore from "@/store/gameViewStore";
+
 import DynamicPage from "../common/DynamicPage";
 import ViewTitle from "../common/ViewTitle";
 
@@ -194,11 +196,19 @@ export default function RoleEntryView() {
         () => Object.fromEntries(PLAYERS.map((player) => [player.id, player.role]))
     );
 
+    const updateView = useGameViewStore(state => state.updateView);
+
     return (
         <DynamicPage
             backgroundColor="var(--mafia)"
         >
             <ViewTitle title="Player Role Selection" />
+            <Button 
+                variant="contained"
+                onClick={() => updateView("Player Entry")}
+            >
+                Back to Player Entry
+            </Button>
             <Alert
                 severity="info"
                 sx={{
