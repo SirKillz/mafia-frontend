@@ -10,15 +10,15 @@ import ViewTitle from "../common/ViewTitle"
 import { useGetPlayers } from "@/hooks/players"
 import useGameViewStore from "@/store/gameViewStore"
 
-import { createPlayers } from "@/game/services/player"
+import { createPlayers, getPlayerNames } from "@/game/services/player"
 import { PLAYERS } from "@/game/objModules/players"
 
 
 export default function PlayerEntryView() {
 
-    const [numberOfPlayersInput, setNumberOfPlayersInput] = useState("0")
+    const [numberOfPlayersInput, setNumberOfPlayersInput] = useState(String(getPlayerNames().length))
     const [mafiaKillPower, setMafiaKillPower] = useState<number | "">(1)
-    const [selectedPlayers, setSelectedPlayers] = useState<string[]>([])
+    const [selectedPlayers, setSelectedPlayers] = useState<string[]>(getPlayerNames())
     const [newPlayerNames, setNewPlayerNames] = useState<string[]>([])
     const updateView = useGameViewStore((state) => state.updateView)
 

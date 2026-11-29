@@ -25,4 +25,8 @@ function createPlayers(playerNames: string[]) {
     PLAYERS.push(...players) // Add the new players to the PLAYERS array
 }
 
-export { createPlayers }
+function getPlayerNames(): string[] {
+    return PLAYERS.map(player => player.name);
+}
+
+export { createPlayers, getPlayerNames }
