@@ -2,6 +2,10 @@ import {Player, PlayerRoleUpdatePayload} from '../types/player'
 
 import { PLAYERS } from '../objModules/players'
 
+const ALL_MAFIA_ROLES = ['Mafia', 'Mafia Boss', 'Consigliere', 'Enforcer']
+const SPECIAL_MAFIA_ROLES = ['Mafia Boss', 'Consigliere', 'Enforcer']
+const SPECIAL_INNOCENT_ROLES = ['Spy', 'Medic', 'Assassin', 'Attorney', 'Guild Member', 'Undercover Cop']
+
 function createPlayers(playerNames: string[]) {
     const players: Player[] = playerNames.map((name) => ({
         name: name,
@@ -37,7 +41,25 @@ function updatePlayerRoles(roleUpdates: PlayerRoleUpdatePayload[]) {
     roleUpdates.forEach(update => {
         const player = getPlayerById(update.playerId);
         if (player) {
+
+            // Start by updating the role
             player.role = update.role;
+
+            // Update isMafia flag for Mafia Role
+            if (ALL_MAFIA_ROLES.includes(player.role)) {
+                player.isMafia = true;
+                player.isInnocent = false;
+            }
+
+            // Update isSpecialMafia Flag
+            if (player.isMafia && SPECIAL_MAFIA_ROLES.includes(player.role)) {
+                player.isSpecialMafia = true;
+            }
+
+            // Update is Special Innocent Flag
+            if (player.isInnocent && SPECIAL_INNOCENT_ROLES.includes(player.role)) {
+                player.isSpecialInnocent = true;
+            }
         }
     })
 }
