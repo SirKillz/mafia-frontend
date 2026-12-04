@@ -17,8 +17,18 @@ type Props = {
 
 export default function CommonTable({headers, children}: Props) {
     return (
-        <TableContainer component={Paper}>
-            <Table sx={{ minWidth: 650 }} aria-label="simple table">
+        <TableContainer component={Paper} sx={{ width: "100%", overflowX: "hidden" }}>
+            <Table
+                sx={{
+                    width: "100%",
+                    tableLayout: "fixed",
+                    "& .MuiTableCell-root": {
+                        px: { xs: 0.5, sm: 2 },
+                        overflowWrap: "anywhere",
+                    },
+                }}
+                aria-label="simple table"
+            >
 
                 <TableHead>
                     <TableRow>
