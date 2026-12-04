@@ -51,10 +51,10 @@ function updateMafiaKillPower() {
     }
 }
 
-function performDaytimeRoutine(votedPlayerIds: string[], attorneyDefenseUsed: boolean = false) {
+function performDaytimeRoutine(votedPlayer: string, attorneyDefenseUsed: boolean = false) {
 
     // Start by killing off any players that were voted off during the day
-    killPlayersByIds(votedPlayerIds);
+    killPlayersByIds([votedPlayer]);
 
     // Increment the Days Surived Count for players that are still alive
     PLAYERS.forEach(player => {
