@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { Button } from "@mui/material";
+import { Button, Typography } from "@mui/material";
 
 import Stack from '@mui/material/Stack';
 import TableRow from '@mui/material/TableRow';
@@ -28,13 +28,25 @@ function createDayTableRows(
 ): React.JSX.Element[] {
     return PLAYERS.map((player) => (
         <TableRow key={player.id}>
-            <TableCell align="center" style={{color: "black"}}>{player.name}</TableCell>
+            <TableCell 
+                align="center" 
+                sx={{
+                    color: player.isAlive ? "black" : "red",
+                    textDecoration: player.isAlive ? "" : "line-through"
+                }}
+            >
+                {player.name}
+            </TableCell>
             <TableCell 
                 align="center"
-                style={{color: "black"}}
             >
                 <Stack sx={{display: "inline-flex", flexDirection: "row", alignItems: "center", gap: "4px", verticalAlign: "middle"}}>
-                    {player.role}
+                    <Typography 
+                        sx={{
+                            color: player.isAlive ? "black" : "red",
+                            textDecoration: player.isAlive ? "" : "line-through"
+                        }}
+                    >{player.role}</Typography>
                     {player.isMafia && <PersonIcon sx={{color: "var(--mafia)"}} />}
                 </Stack>
             </TableCell>
