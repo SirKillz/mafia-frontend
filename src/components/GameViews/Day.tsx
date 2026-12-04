@@ -17,7 +17,7 @@ import VoteButton from "../day/VoteButton";
 import { PLAYERS } from "@/game/objModules/players";
 import { GAME } from "@/game/objModules/mafiaGame";
 
-import { getVoteMajority } from "@/game/services/game";
+import { getVoteMajority, getAliveMafiaCount } from "@/game/services/game";
 
 function createDayTableRows(
     votedPlayer: string | null,
@@ -85,6 +85,7 @@ export default function DaytimeView() {
         >
             <ViewTitle title={`Day: ${GAME.dayCount}`} color="black"/>
             <Subtitle title={`Votes Needed to Kill: ${getVoteMajority()}`} color="black"/>
+            <Subtitle title={`Alive Mafia Members: ${getAliveMafiaCount()}`} color="black"/>
             <CommonTable
                 headers={dayTableHeaders}
             >

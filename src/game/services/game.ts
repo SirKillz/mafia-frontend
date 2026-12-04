@@ -11,6 +11,10 @@ function getVoteMajority() {
     }
 }
 
+function getAliveMafiaCount(): number {
+    return PLAYERS.filter(player => player.isMafia === true && player.isAlive === true).length
+}
+
 function updatePlayerCounts() {
     let aliveCount = 0;
     let innocentCount = 0;
@@ -78,6 +82,7 @@ function performDaytimeRoutine(votedPlayerIds: string[], attorneyDefenseUsed: bo
 
 export {
     getVoteMajority,
+    getAliveMafiaCount,
     updatePlayerCounts,
     performDaytimeRoutine
 }
