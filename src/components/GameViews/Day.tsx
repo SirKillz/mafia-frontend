@@ -2,6 +2,8 @@
 
 import { useState } from "react";
 
+import { Button } from "@mui/material";
+
 import Stack from '@mui/material/Stack';
 import TableRow from '@mui/material/TableRow';
 import TableCell from '@mui/material/TableCell';
@@ -17,7 +19,8 @@ import VoteButton from "../day/VoteButton";
 import { PLAYERS } from "@/game/objModules/players";
 import { GAME } from "@/game/objModules/mafiaGame";
 
-import { getVoteMajority, getAliveMafiaCount } from "@/game/services/game";
+import useGameViewStore from "@/store/gameViewStore";
+import { getVoteMajority, getAliveMafiaCount, performDaytimeRoutine } from "@/game/services/game";
 
 function createDayTableRows(
     votedPlayer: string | null,
@@ -62,6 +65,7 @@ const dayTableHeaders = [
 export default function DaytimeView() {
 
     const [votedPlayer, setVotedPlayer] = useState<string | null>(null);
+    const updateView = useGameViewStore(state => state.updateView);
 
     const handleVoteToggle = (player: string) => {
 
@@ -91,6 +95,20 @@ export default function DaytimeView() {
             >
                 {createDayTableRows(votedPlayer, handleVoteToggle)}
             </CommonTable>
+            <Button 
+                // The false bool passed in here represents the attorney using their save
+                // Update this in the future once we devleop the attorney use
+                onClick={() => {
+                    performDaytimeRoutine(votedPlayer, false);
+                    updateView("Night");
+                }}
+                variant="contained"
+                sx={{
+                    backgroundColor: "var(--night)"
+                }}
+            >
+                Go To Sleep
+            </Button>
         </DynamicPage>
     )
 }
