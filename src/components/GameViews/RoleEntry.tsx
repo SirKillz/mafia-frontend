@@ -314,7 +314,7 @@ export default function RoleEntryView() {
                         </Stack>
                     )
                 })}
-                <Button type="submit" variant="contained" sx={{ alignSelf: { xs: "flex-start", sm: "center" } }}>
+                <Button type="submit" variant="contained" sx={{ alignSelf: { xs: "flex-start", sm: "center", color: "black", backgroundColor: "var(--day)" } }}>
                     Daytime
                 </Button>
             </Stack>
