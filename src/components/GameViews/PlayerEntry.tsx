@@ -10,7 +10,7 @@ import ViewTitle from "../common/ViewTitle"
 import { useGetPlayers } from "@/hooks/players"
 import useGameViewStore from "@/store/gameViewStore"
 
-import { createPlayers, getPlayerNames } from "@/game/services/player"
+import { createDebugPlayers, createPlayers, getPlayerNames } from "@/game/services/player"
 import { PLAYERS } from "@/game/objModules/players"
 import { GAME } from "@/game/objModules/mafiaGame"
 
@@ -22,6 +22,8 @@ export default function PlayerEntryView() {
     const [selectedPlayers, setSelectedPlayers] = useState<string[]>(getPlayerNames())
     const [newPlayerNames, setNewPlayerNames] = useState<string[]>([])
     const updateView = useGameViewStore((state) => state.updateView)
+
+    const env = process.env.NEXT_PUBLIC_ENV;
 
     const {
         isPending: isGettingPlayers,
@@ -50,6 +52,18 @@ export default function PlayerEntryView() {
             <Box>
                 <ViewTitle title="Player Entry & Rules"/>
             </Box>
+
+            {env === "dev" && 
+                <Button 
+                    variant="contained"
+                    onClick={() => {
+                        createDebugPlayers();
+                        updateView("Day");
+                    }}
+                >
+                    DEBUG
+                </Button>
+            }
 
             {isGettingPlayers &&
                 <GenericLoading loadingMessage="Fetching Players..."/>

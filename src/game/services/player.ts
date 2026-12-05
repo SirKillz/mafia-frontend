@@ -6,6 +6,168 @@ const ALL_MAFIA_ROLES = ['Mafia', 'Mafia Boss', 'Consigliere', 'Enforcer']
 const SPECIAL_MAFIA_ROLES = ['Mafia Boss', 'Consigliere', 'Enforcer']
 const SPECIAL_INNOCENT_ROLES = ['Spy', 'Medic', 'Assassin', 'Attorney', 'Guild Member', 'Undercover Cop']
 
+function createDebugPlayers() {
+    const players: Player[] = [
+        {
+            name: "Nick Killeen",
+            id: crypto.randomUUID(),
+            role: "Consigliere",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: false,
+            isMafia: true,
+            isSpecialInnocent: false,
+            isSpecialMafia: true,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Ryan O'Meara",
+            id: crypto.randomUUID(),
+            role: "Mafia Boss",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: false,
+            isMafia: true,
+            isSpecialInnocent: false,
+            isSpecialMafia: true,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Luke Hecht",
+            id: crypto.randomUUID(),
+            role: "Enforcer",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: false,
+            isMafia: true,
+            isSpecialInnocent: false,
+            isSpecialMafia: true,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Connor Burns",
+            id: crypto.randomUUID(),
+            role: "Spy",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: true,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Colin Leschman",
+            id: crypto.randomUUID(),
+            role: "Medic",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: true,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Cole Bateman",
+            id: crypto.randomUUID(),
+            role: "Assassin",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: true,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Mike Bovard",
+            id: crypto.randomUUID(),
+            role: "Innocent",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: false,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Matt Bovard",
+            id: crypto.randomUUID(),
+            role: "Innocent",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: false,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+        {
+            name: "Curt Hasan",
+            id: crypto.randomUUID(),
+            role: "Attorney",
+            isAlive: true,
+            canPerformAction: true, 
+            daysSurvived: 0,
+            nightsSurvived: 0,
+            isInnocent: true,
+            isMafia: false,
+            isSpecialInnocent: true,
+            isSpecialMafia: false,
+            spyMafiaHitPercentage: [],
+            medicSavePercentage: [],
+            medicSelfSavePercentage: [],
+            assassinHitPercentage: []
+        },
+    ]
+
+    PLAYERS.length = 0 // Clear the existing players
+    PLAYERS.push(...players) // Add the new players to the PLAYERS array
+
+}
+
 function createPlayers(playerNames: string[]) {
     const players: Player[] = playerNames.map((name) => ({
         name: name,
@@ -73,7 +235,8 @@ function killPlayersByIds(playerIds: string[]) {
     })
 }
 
-export { 
+export {
+    createDebugPlayers,
     createPlayers, 
     getPlayerNames,
     getPlayerById,
