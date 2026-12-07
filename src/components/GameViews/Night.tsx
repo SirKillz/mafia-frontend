@@ -3,6 +3,7 @@
 import { GAME } from "@/game/objModules/mafiaGame";
 import { PLAYERS } from "@/game/objModules/players";
 import { Player } from "@/game/types/player";
+import { playerRoleIsAlive } from "@/game/services/player";
 
 import { useState } from "react";
 
@@ -31,10 +32,14 @@ const nightTableHeaders = [
 const buildNightActionCell = (routine: NightRoutine, player: Player): React.JSX.Element => {
 
     // Consi Check Button
-    if (routine === "Consigliere" && player.isAlive && player.isInnocent) {
+    if (
+        routine === "Consigliere"
+        && playerRoleIsAlive("Consigliere")
+        && player.isAlive
+        && player.isInnocent
+    ) {
         return <ConsiCheckButton />
     }
-
     return <></>
 }
 

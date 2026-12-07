@@ -2,6 +2,8 @@ import {Player, PlayerRoleUpdatePayload} from '../types/player'
 
 import { PLAYERS } from '../objModules/players'
 
+import { Role } from '../types/role'
+
 const ALL_MAFIA_ROLES = ['Mafia', 'Mafia Boss', 'Consigliere', 'Enforcer']
 const SPECIAL_MAFIA_ROLES = ['Mafia Boss', 'Consigliere', 'Enforcer']
 const SPECIAL_INNOCENT_ROLES = ['Spy', 'Medic', 'Assassin', 'Attorney', 'Guild Member', 'Undercover Cop']
@@ -199,6 +201,13 @@ function getPlayerById(id: string): Player | undefined {
     return PLAYERS.find(player => player.id === id);
 }
 
+function playerRoleIsAlive(role: Role): boolean {
+    const player = PLAYERS.find(player => player.role === role && player.isAlive);
+    if (player) return true
+
+    return false;
+}
+
 function updatePlayerRoles(roleUpdates: PlayerRoleUpdatePayload[]) {
     roleUpdates.forEach(update => {
         const player = getPlayerById(update.playerId);
@@ -240,6 +249,7 @@ export {
     createPlayers, 
     getPlayerNames,
     getPlayerById,
+    playerRoleIsAlive,
     updatePlayerRoles,
-    killPlayersByIds
+    killPlayersByIds,
 }
