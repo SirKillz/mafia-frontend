@@ -121,7 +121,12 @@ export default function NightView() {
                 </Button>
             </DynamicPage>
 
-            {(consiCheckedPlayerId && consiCheckModalEnabled) && <ConsiCheckResult playerId={consiCheckedPlayerId}/>}
+            {(consiCheckedPlayerId && consiCheckModalEnabled) && (
+                <ConsiCheckResult
+                    playerId={consiCheckedPlayerId}
+                    onClose={() => setConsiCheckModalEnabled(false)}
+                />
+            )}
 
         </>
     )

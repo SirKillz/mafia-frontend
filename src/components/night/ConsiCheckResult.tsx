@@ -4,7 +4,8 @@ import { getPlayerById } from "@/game/services/player";
 import FullScreenPopUp from "../common/FullScreenPopUp";
 
 type Props = {
-    playerId: string
+    playerId: string,
+    onClose: () => void
 }
 
 function playerIsSpecialInnocent(playerId: string): boolean {
@@ -17,7 +18,7 @@ function playerIsSpecialInnocent(playerId: string): boolean {
     return false
 }
 
-export default function ConsiCheckResult({playerId}: Props) {
+export default function ConsiCheckResult({playerId, onClose}: Props) {
 
     const isSpecialInnocent = playerIsSpecialInnocent(playerId);
 
@@ -26,6 +27,7 @@ export default function ConsiCheckResult({playerId}: Props) {
             backgroundColor={isSpecialInnocent ? "var(--special-innocent)" : "var(--innocent)"}
             textColor="black"
             text={isSpecialInnocent ? "Special Innocent" : "Regular Innocent"}
+            onClose={onClose}
         />
     )
 }

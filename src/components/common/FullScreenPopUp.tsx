@@ -1,46 +1,42 @@
 "use client";
 
-import { useState } from "react";
-
 import { Box, Typography, Button } from "@mui/material";
 
 type Props = {
     backgroundColor?: string,
     textColor?: string,
-    text?: string
+    text?: string,
+    onClose: () => void
 }
 
-export default function FullScreenPopUp({backgroundColor, textColor, text}: Props) {
-
-    const [isEnabled, setIsEnabled] = useState(true);
-
-    if (isEnabled) {
-        return (
-            <Box
-                sx={{
-                    backgroundColor: backgroundColor,
-                    height: "100vh",
-                    width: "100vw",
-                    display: "flex",
-                    flexDirection: "column",
-                    position: "fixed",
-                    zIndex: 9999
-                }}
-            >
-                <Typography
-                    sx={{color: textColor}}
-                >
-                    {text}
-                </Typography>
-                <Button
-                    variant="contained"
-                    onClick={() => setIsEnabled(false)}
-                >
-                    Back
-                </Button>
-            </Box>
-        )
-    }
-
-    return <></>
+export default function FullScreenPopUp({backgroundColor, textColor, text, onClose}: Props) {
+    return (
+        <Box
+            role="dialog"
+            aria-modal="true"
+            sx={{
+                position: "fixed",
+                inset: 0,
+                zIndex: 9999,
+                width: "100vw",
+                height: "100vh",
+                boxSizing: "border-box",
+                backgroundColor,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 3,
+                p: 3,
+                textAlign: "center"
+            }}
+        >
+            <Typography sx={{ color: textColor, fontSize: { xs: "2rem", sm: "3rem", fontFamily: "var(--special-elite)" } }}>
+                {text}
+            </Typography>
+            <Button variant="contained" onClick={onClose}>
+                Close
+            </Button>
+        </Box>
+    )
 }
