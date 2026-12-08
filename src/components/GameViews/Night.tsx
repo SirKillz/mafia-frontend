@@ -102,7 +102,7 @@ export default function NightView() {
             >
                 <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
                 <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
-                <InstructionBlock routine={nightRoutine}/>
+                {nightRoutine && <InstructionBlock routine={nightRoutine}/>}
                 <CommonTable
                     headers={nightTableHeaders}
                 >
@@ -121,6 +121,7 @@ export default function NightView() {
                 </Button>
             </DynamicPage>
 
+            {/* Consi Check Modal */}
             {(consiCheckedPlayerId && consiCheckModalEnabled) && (
                 <ConsiCheckResult
                     playerId={consiCheckedPlayerId}
