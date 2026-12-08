@@ -24,6 +24,8 @@ import InstructionBlock from "../night/NightInstructionBlock";
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
 
 import useGameViewStore from "@/store/gameViewStore";
+
+// Pop Up Views
 import ConsiCheckResult from "../night/ConsiCheckResult";
 
 const nightTableHeaders = [
@@ -32,10 +34,15 @@ const nightTableHeaders = [
     "Night Action"
 ]
 
+// Night Actions Type Definition
+type NightActions = {
+    onConiCheck: (playerId: string) => void
+}
+
 const buildNightActionCell = (
     routine: NightRoutine, 
     player: Player,
-    onConsiCheck: (playerId: string) => void
+    actions: NightActions
 ): React.JSX.Element => {
 
     // Consi Check Button
@@ -45,14 +52,14 @@ const buildNightActionCell = (
         && player.isAlive
         && player.isInnocent
     ) {
-        return <ConsiCheckButton playerId={player.id} onConsiCheck={onConsiCheck}/>
+        return <ConsiCheckButton playerId={player.id} onConsiCheck={actions.onConiCheck}/>
     }
     return <></>
 }
 
 function buildNightTableRows(
     routine: NightRoutine,
-    onConsiCheck: (playerId: string) => void
+    actions: NightActions
 ): React.JSX.Element[] {
 
     return PLAYERS.map(player => (
@@ -70,7 +77,7 @@ function buildNightTableRows(
             <TableCell
                 align="center" 
             >
-                {buildNightActionCell(routine, player, onConsiCheck)}
+                {buildNightActionCell(routine, player, actions)}
             </TableCell>
         </TableRow>
     ))       
@@ -94,6 +101,12 @@ export default function NightView() {
         setConsiCheckModalEnabled(true);
     }
 
+    // Night Actions Object Definition
+    // As Handlers are created, define them in the type and then add them to this object
+    const nightActions: NightActions = {
+        onConiCheck: handleConsiCheck
+    }
+
     return (
 
         <>
@@ -106,7 +119,7 @@ export default function NightView() {
                 <CommonTable
                     headers={nightTableHeaders}
                 >
-                    {buildNightTableRows(nightRoutine, handleConsiCheck)}
+                    {buildNightTableRows(nightRoutine, nightActions)}
                 </CommonTable>
 
                 <Button 
