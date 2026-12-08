@@ -24,6 +24,7 @@ import InstructionBlock from "../night/NightInstructionBlock";
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
 
 import useGameViewStore from "@/store/gameViewStore";
+import ConsiCheckResult from "../night/ConsiCheckResult";
 
 const nightTableHeaders = [
     "Player Name",
@@ -31,7 +32,11 @@ const nightTableHeaders = [
     "Night Action"
 ]
 
-const buildNightActionCell = (routine: NightRoutine, player: Player): React.JSX.Element => {
+const buildNightActionCell = (
+    routine: NightRoutine, 
+    player: Player,
+    onConsiCheck: (playerId: string) => void
+): React.JSX.Element => {
 
     // Consi Check Button
     if (
@@ -40,12 +45,15 @@ const buildNightActionCell = (routine: NightRoutine, player: Player): React.JSX.
         && player.isAlive
         && player.isInnocent
     ) {
-        return <ConsiCheckButton />
+        return <ConsiCheckButton playerId={player.id} onConsiCheck={onConsiCheck}/>
     }
     return <></>
 }
 
-function buildNightTableRows(routine: NightRoutine): React.JSX.Element[] {
+function buildNightTableRows(
+    routine: NightRoutine,
+    onConsiCheck: (playerId: string) => void
+): React.JSX.Element[] {
 
     return PLAYERS.map(player => (
         <TableRow key={player.id}>
@@ -62,7 +70,7 @@ function buildNightTableRows(routine: NightRoutine): React.JSX.Element[] {
             <TableCell
                 align="center" 
             >
-                {buildNightActionCell(routine, player)}
+                {buildNightActionCell(routine, player, onConsiCheck)}
             </TableCell>
         </TableRow>
     ))       
@@ -72,35 +80,49 @@ export default function NightView() {
 
     const updateView = useGameViewStore(state => state.updateView);
 
+    // Core Night Routine Handling
     const [nightRoutine, setNightRoutine] = useState<NightRoutine>(null);
-
     const handleNightRoutine = (routine: NightRoutine) => {
         setNightRoutine(routine);
     }
 
-    return (
-        <DynamicPage
-            backgroundColor="var(--night)"
-        >
-            <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
-            <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
-            <InstructionBlock routine={nightRoutine}/>
-            <CommonTable
-                headers={nightTableHeaders}
-            >
-                {buildNightTableRows(nightRoutine)}
-            </CommonTable>
+    // Consi Check Handling
+    const [consiCheckedPlayerId, setConsiCheckedPlayerId] = useState<null | string>(null);
+    const [consiCheckModalEnabled, setConsiCheckModalEnabled] = useState(false);
+    const handleConsiCheck = (playerId: string) => {
+        setConsiCheckedPlayerId(playerId);
+        setConsiCheckModalEnabled(true);
+    }
 
-            <Button 
-                onClick={() => updateView("Day")}
-                variant="contained"
-                sx={{
-                    color: "black",
-                    backgroundColor: "var(--day)"
-                }}
+    return (
+
+        <>
+            <DynamicPage
+                backgroundColor="var(--night)"
             >
-                Go To Day
-            </Button>
-        </DynamicPage>
+                <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
+                <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
+                <InstructionBlock routine={nightRoutine}/>
+                <CommonTable
+                    headers={nightTableHeaders}
+                >
+                    {buildNightTableRows(nightRoutine, handleConsiCheck)}
+                </CommonTable>
+
+                <Button 
+                    onClick={() => updateView("Day")}
+                    variant="contained"
+                    sx={{
+                        color: "black",
+                        backgroundColor: "var(--day)"
+                    }}
+                >
+                    Go To Day
+                </Button>
+            </DynamicPage>
+
+            {(consiCheckedPlayerId && consiCheckModalEnabled) && <ConsiCheckResult playerId={consiCheckedPlayerId}/>}
+
+        </>
     )
 }
