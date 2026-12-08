@@ -164,7 +164,6 @@ export default function NightView() {
             >
                 <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
                 <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
-                <ViewTitle title={`Current Mafia Kill Power ${GAME.currentMafiaKillPower}`}/>
                 {nightRoutine && <InstructionBlock routine={nightRoutine}/>}
                 <CommonTable
                     headers={nightTableHeaders}

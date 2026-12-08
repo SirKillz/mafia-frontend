@@ -6,6 +6,19 @@ import { GAME } from "@/game/objModules/mafiaGame";
 import { playerRoleIsAlive } from "@/game/services/player";
 import { NightRoutine } from "@/types/common";
 
+function getBackgroundColor(routine: NightRoutine): string {
+
+    if (routine === "Consigliere") {
+        return "var(--consigliere)"
+    }
+
+    if (routine === "Mafia") {
+        return "var(--mafia)"
+    }
+
+    return "white"
+}
+
 function getConsiInstructionText(): string {
 
     // Consi is Alive and has NOT checked
@@ -26,6 +39,10 @@ function getConsiInstructionText(): string {
     return ""
 }
 
+function getMafiaInstructionText(): string {
+    return `Current Mafia Kill Power: ${GAME.currentMafiaKillPower} --- Mafia, please choose who you would like to kill`
+}
+
 type Props = {
     routine: NightRoutine
 }
@@ -35,7 +52,7 @@ export default function InstructionBlock({routine}: Props) {
     return (
         <Box
             sx={{
-                backgroundColor: "var(--consigliere)",
+                backgroundColor: getBackgroundColor(routine),
                 borderRadius: "5px",
                 padding: "10px",
                 width: "100%",
@@ -46,6 +63,7 @@ export default function InstructionBlock({routine}: Props) {
                 sx={{color: "white", fontFamily: "var(--font-special-elite)"}}
             >
                 {routine === "Consigliere" && getConsiInstructionText()}
+                {routine === "Mafia" && getMafiaInstructionText()}
             </Typography>
         </Box>
     )
