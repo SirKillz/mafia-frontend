@@ -164,7 +164,7 @@ export default function PlayerEntryView() {
                     </Stack>
                 ))}
                 {playerNames.length > 0 && (
-                    <Button type="submit" variant="contained">
+                    <Button type="submit" variant="contained" sx={{backgroundColor: "var(--night)"}}>
                         To Role Entry
                     </Button>
                 )}
