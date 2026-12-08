@@ -4,6 +4,7 @@ import { GAME } from "@/game/objModules/mafiaGame";
 import { PLAYERS } from "@/game/objModules/players";
 import { Player } from "@/game/types/player";
 import { playerRoleIsAlive } from "@/game/services/player";
+import { performNightRoutine } from "@/game/services/game";
 
 import { useState } from "react";
 
@@ -49,6 +50,7 @@ const buildNightActionCell = (
     if (
         routine === "Consigliere"
         && playerRoleIsAlive("Consigliere")
+        && !GAME.consiHasChecked
         && player.isAlive
         && player.isInnocent
     ) {
@@ -123,7 +125,20 @@ export default function NightView() {
                 </CommonTable>
 
                 <Button 
-                    onClick={() => updateView("Day")}
+                    onClick={() => {
+                        // Perform the Night Routing
+                        performNightRoutine(
+                            [], // Mafia Kills
+                            null, // Assassin Kill
+                            null, // Medic Save
+                            null, // Enforced Player
+                            null, // Silenced Player
+                            consiCheckedPlayerId ? true : false, // Consi Check
+                            false, // Whether the Assassin has shot
+                            null // Spy Checked Player
+                        )
+                        updateView("Day");
+                    }}
                     variant="contained"
                     sx={{
                         color: "black",

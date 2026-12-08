@@ -1,7 +1,7 @@
 import { GAME } from '../objModules/mafiaGame'
 import { PLAYERS } from '../objModules/players';
 
-import { killPlayersByIds } from './player';
+import { killPlayersByIds, getPlayerById } from './player';
 
 function getVoteMajority() {
     if (GAME.aliveCount - 1 % 2 === 0) {
@@ -82,9 +82,93 @@ function performDaytimeRoutine(votedPlayer: string | null, attorneyDefenseUsed: 
 
 }
 
+function performNightRoutine(
+    mafiaKilledPlayerIds: string[],
+    assassinatedPlayerId: string | null,
+    medicSavedPlayerId: string | null,
+    enforcedPlayerId: string | null,
+    silencedPlayerId: string | null,
+    consiHasChecked: boolean,
+    assassinHasShot: boolean,
+    spyCheckedPlayerId: string | null
+) {
+
+    // All Killed Player Ids = Mafia Kills + Assassin Kills
+    let allKilledPlayerIds = mafiaKilledPlayerIds;
+    if (assassinatedPlayerId) {
+        allKilledPlayerIds.push(assassinatedPlayerId)
+    }
+
+    // Medic Save Handling: 
+    // Update Previous Medic Save
+    // Remove Saved Player from projected kills
+    if (medicSavedPlayerId) {
+        GAME.previousMedicSave = medicSavedPlayerId;
+        allKilledPlayerIds = allKilledPlayerIds.filter(id => id !== medicSavedPlayerId);
+    } else {
+        GAME.previousMedicSave = null;
+    }
+
+    // Officially Kill Remaining Players in Kill Array AFTER Medic Save applied
+    killPlayersByIds(allKilledPlayerIds);
+
+    // Update Night Count for each alive player
+    PLAYERS.forEach(player => {
+        if (player.isAlive) {
+            player.nightsSurvived++;
+        }
+    })
+
+    // Enforced Player Handling
+    // Set Previous block to avoid back to back blocks on same player
+    // Clear Enforcements for next night
+    if (enforcedPlayerId) {
+        GAME.previousEnforcerBlock = enforcedPlayerId;
+
+        const enforcedPlayer = getPlayerById(enforcedPlayerId);
+        if (enforcedPlayer) {
+            enforcedPlayer.canPerformAction = true;
+        }
+    } else {
+        GAME.previousEnforcerBlock = null;
+    }
+
+    // Boss Silence Handling
+    if (silencedPlayerId) {
+        GAME.previousBossSilence = silencedPlayerId;
+    } else {
+        GAME.previousBossSilence = null;
+    }
+
+    // Update whether the assassin has shot
+    if (assassinatedPlayerId) {
+        GAME.assassinHasShot = true;
+    }
+
+    // Update whether the assassin has shot
+    GAME.assassinHasShot = assassinHasShot;
+
+    // Update whether the consi has checked
+    GAME.consiHasChecked = consiHasChecked;
+
+    // Update Mafia Kill Power
+    updateMafiaKillPower();
+
+    // Update Last Night News
+    GAME.lastNightRoutine.deaths = allKilledPlayerIds;
+    GAME.lastNightRoutine.silencedPlayer = silencedPlayerId;
+
+    // TODO STAT MANAGER HANDLING
+
+    // Increment Night Count, change phase, and update view
+    GAME.nightCount++;
+    GAME.gamePhase = "day";
+}
+
 export {
     getVoteMajority,
     getAliveMafiaCount,
     updatePlayerCounts,
-    performDaytimeRoutine
+    performDaytimeRoutine,
+    performNightRoutine
 }
