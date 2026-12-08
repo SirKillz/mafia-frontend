@@ -14,9 +14,11 @@ import TableCell from '@mui/material/TableCell';
 import { NightRoutine } from "@/types/common";
 import DynamicPage from "../common/DynamicPage";
 import ViewTitle from "../common/ViewTitle";
-import Subtitle from "../common/Subtitle";
 import RoleActionButtons from "../night/RoleActionButtons";
 import CommonTable from "../common/Table/CommonTable";
+
+// Night Instruction Blocks
+import InstructionBlock from "../night/NightInstructionBlock";
 
 // Night Table Action Buttons
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
@@ -81,8 +83,8 @@ export default function NightView() {
             backgroundColor="var(--night)"
         >
             <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
-            <Subtitle title={nightRoutine ?? "None"}/>
             <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
+            <InstructionBlock routine={nightRoutine}/>
             <CommonTable
                 headers={nightTableHeaders}
             >
