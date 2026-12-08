@@ -58,6 +58,9 @@ export default function PlayerEntryView() {
                     variant="contained"
                     onClick={() => {
                         createDebugPlayers();
+                        GAME.initialMafiaKillPower = 2;
+                        GAME.currentMafiaKillPower = 2;
+                        GAME.startingMafiaCount = 3;
                         updateView("Day");
                     }}
                 >
