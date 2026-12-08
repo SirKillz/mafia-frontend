@@ -23,6 +23,7 @@ import InstructionBlock from "../night/NightInstructionBlock";
 
 // Night Table Action Buttons
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
+import MafiaKillButton from "../night/nightTableActionButtons/MafiaKillButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
@@ -37,12 +38,19 @@ const nightTableHeaders = [
 
 // Night Actions Type Definition
 type NightActions = {
-    onConsiCheck: (playerId: string) => void
+    onConsiCheck: (playerId: string) => void,
+    onMafiaKill: (playerId: string) => void
+}
+
+// Night State Defintion
+type NightState = {
+    mafiaKilledPlayerIds: string[]
 }
 
 const buildNightActionCell = (
     routine: NightRoutine, 
     player: Player,
+    nightState: NightState,
     actions: NightActions
 ): React.JSX.Element => {
 
@@ -56,11 +64,26 @@ const buildNightActionCell = (
     ) {
         return <ConsiCheckButton playerId={player.id} onConsiCheck={actions.onConsiCheck}/>
     }
+
+    if (
+        routine === "Mafia"
+        && player.isAlive
+        && player.isInnocent
+    ) {
+        return (
+            <MafiaKillButton 
+                playerId={player.id}
+                mafiaKilledPlayerIds={nightState.mafiaKilledPlayerIds}
+                onMafiaKill={actions.onMafiaKill}
+            />
+        )
+    }
     return <></>
 }
 
 function buildNightTableRows(
     routine: NightRoutine,
+    nightState: NightState,
     actions: NightActions
 ): React.JSX.Element[] {
 
@@ -79,7 +102,7 @@ function buildNightTableRows(
             <TableCell
                 align="center" 
             >
-                {buildNightActionCell(routine, player, actions)}
+                {buildNightActionCell(routine, player, nightState, actions)}
             </TableCell>
         </TableRow>
     ))       
@@ -103,10 +126,34 @@ export default function NightView() {
         setConsiCheckModalEnabled(true);
     }
 
+    // Mafia Kill Handling
+    const [mafiaKilledPlayerIds, setMafiaKilledPlayerIds] = useState<string[]>([]);
+    const handleMafiaKill = (playerId: string) => {
+        if (mafiaKilledPlayerIds.includes(playerId)) {
+            setMafiaKilledPlayerIds(mafiaKilledPlayerIds.filter(id => id !== playerId))
+        } else {
+            setMafiaKilledPlayerIds(
+                [
+                    ...mafiaKilledPlayerIds,
+                    playerId
+                ]
+            )
+        }
+        
+    }
+
+    // Night State Object for grouping
+    // Allows for cleaner passing into the table builder functions
+    const nightState: NightState = {
+        mafiaKilledPlayerIds: mafiaKilledPlayerIds
+    }
+
     // Night Actions Object Definition
     // As Handlers are created, define them in the type and then add them to this object
+    // Allows for grouping and cleaner passing into the table builder functions
     const nightActions: NightActions = {
-        onConsiCheck: handleConsiCheck
+        onConsiCheck: handleConsiCheck,
+        onMafiaKill: handleMafiaKill
     }
 
     return (
@@ -117,11 +164,12 @@ export default function NightView() {
             >
                 <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
                 <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
+                <ViewTitle title={`Current Mafia Kill Power ${GAME.currentMafiaKillPower}`}/>
                 {nightRoutine && <InstructionBlock routine={nightRoutine}/>}
                 <CommonTable
                     headers={nightTableHeaders}
                 >
-                    {buildNightTableRows(nightRoutine, nightActions)}
+                    {buildNightTableRows(nightRoutine, nightState, nightActions)}
                 </CommonTable>
 
                 <Button 
