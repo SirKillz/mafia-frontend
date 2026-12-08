@@ -36,7 +36,7 @@ const nightTableHeaders = [
 
 // Night Actions Type Definition
 type NightActions = {
-    onConiCheck: (playerId: string) => void
+    onConsiCheck: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -52,7 +52,7 @@ const buildNightActionCell = (
         && player.isAlive
         && player.isInnocent
     ) {
-        return <ConsiCheckButton playerId={player.id} onConsiCheck={actions.onConiCheck}/>
+        return <ConsiCheckButton playerId={player.id} onConsiCheck={actions.onConsiCheck}/>
     }
     return <></>
 }
@@ -104,7 +104,7 @@ export default function NightView() {
     // Night Actions Object Definition
     // As Handlers are created, define them in the type and then add them to this object
     const nightActions: NightActions = {
-        onConiCheck: handleConsiCheck
+        onConsiCheck: handleConsiCheck
     }
 
     return (
