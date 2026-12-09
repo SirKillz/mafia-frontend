@@ -24,11 +24,13 @@ import InstructionBlock from "../night/NightInstructionBlock";
 // Night Table Action Buttons
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
 import MafiaKillButton from "../night/nightTableActionButtons/MafiaKillButton";
+import BossSilenceButton from "../night/nightTableActionButtons/BossSilenceButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
 // Pop Up Views
 import ConsiCheckResult from "../night/ConsiCheckResult";
+import BossSilenceModal from "../night/BossSilenceModal";
 
 const nightTableHeaders = [
     "Player Name",
@@ -36,15 +38,18 @@ const nightTableHeaders = [
     "Night Action"
 ]
 
-// Night Actions Type Definition
-type NightActions = {
-    onConsiCheck: (playerId: string) => void,
-    onMafiaKill: (playerId: string) => void
-}
-
 // Night State Defintion
 type NightState = {
+    consiCheckedPlayerId: string | null
     mafiaKilledPlayerIds: string[]
+    bossSilencesPlayerId: string | null
+}
+
+// Night Actions Type Definition
+type NightActions = {
+    onConsiCheck: (playerId: string) => void
+    onMafiaKill: (playerId: string) => void
+    onBossSilence: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -65,6 +70,7 @@ const buildNightActionCell = (
         return <ConsiCheckButton playerId={player.id} onConsiCheck={actions.onConsiCheck}/>
     }
 
+    // Mafia Kill Button
     if (
         routine === "Mafia"
         && player.isAlive
@@ -75,6 +81,20 @@ const buildNightActionCell = (
                 playerId={player.id}
                 mafiaKilledPlayerIds={nightState.mafiaKilledPlayerIds}
                 onMafiaKill={actions.onMafiaKill}
+            />
+        )
+    }
+
+    // Boss Silence Button
+    if (
+        routine === "Mafia Boss"
+        && playerRoleIsAlive("Mafia Boss")
+        && player.isAlive
+    ) {
+        return (
+            <BossSilenceButton
+                playerId={player.id}
+                onBossSilence={actions.onBossSilence}
             />
         )
     }
@@ -142,10 +162,21 @@ export default function NightView() {
         
     }
 
+    // Mafia Boss Handling
+    const [bossSilencedPlayerId, setBossSilencesPlayerId] = useState<null | string>(null);
+    const [bossSilenceModalEnabled, setBossSilenceModalEnabled] = useState(false);
+    const handleBossSilence = (playerId: string) => {
+        setBossSilencesPlayerId(playerId)
+        setBossSilenceModalEnabled(true)
+    }
+
+
     // Night State Object for grouping
     // Allows for cleaner passing into the table builder functions
     const nightState: NightState = {
-        mafiaKilledPlayerIds: mafiaKilledPlayerIds
+        consiCheckedPlayerId: consiCheckedPlayerId,
+        mafiaKilledPlayerIds: mafiaKilledPlayerIds,
+        bossSilencesPlayerId: bossSilencedPlayerId
     }
 
     // Night Actions Object Definition
@@ -153,7 +184,8 @@ export default function NightView() {
     // Allows for grouping and cleaner passing into the table builder functions
     const nightActions: NightActions = {
         onConsiCheck: handleConsiCheck,
-        onMafiaKill: handleMafiaKill
+        onMafiaKill: handleMafiaKill,
+        onBossSilence: handleBossSilence
     }
 
     return (
@@ -203,6 +235,14 @@ export default function NightView() {
                     onClose={() => setConsiCheckModalEnabled(false)}
                 />
             )}
+
+            {/* Boss Silence Modal */}
+            {(bossSilencedPlayerId && bossSilenceModalEnabled && (
+                <BossSilenceModal 
+                    playerId={bossSilencedPlayerId}
+                    onClose={() => setBossSilenceModalEnabled(false)}
+                />
+            ))}
 
         </>
     )

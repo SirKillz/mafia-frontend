@@ -201,6 +201,10 @@ function getPlayerById(id: string): Player | undefined {
     return PLAYERS.find(player => player.id === id);
 }
 
+function getPlayersByRole(role: Role) {
+    return PLAYERS.filter(player => player.role === role);
+}
+
 function playerRoleIsAlive(role: Role): boolean {
     const player = PLAYERS.find(player => player.role === role && player.isAlive);
     if (player) return true
@@ -249,6 +253,7 @@ export {
     createPlayers, 
     getPlayerNames,
     getPlayerById,
+    getPlayersByRole,
     playerRoleIsAlive,
     updatePlayerRoles,
     killPlayersByIds,

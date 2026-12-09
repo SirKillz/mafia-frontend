@@ -16,6 +16,10 @@ function getBackgroundColor(routine: NightRoutine): string {
         return "var(--mafia)"
     }
 
+    if (routine == "Mafia Boss") {
+        return ("var(--mafia-boss)")
+    }
+
     return "white"
 }
 
@@ -43,6 +47,16 @@ function getMafiaInstructionText(): string {
     return `Current Mafia Kill Power: ${GAME.currentMafiaKillPower} --- Mafia, please choose who you would like to kill`
 }
 
+function getMafiaBossInstructionText(): string {
+    
+    // Boss is alive
+    if (playerRoleIsAlive("Mafia Boss")) {
+        return 'Mafia Boss, who would you like to silence?'
+    } else {
+        return 'The Mafia Boss is dead!'
+    }
+}
+
 type Props = {
     routine: NightRoutine
 }
@@ -64,6 +78,7 @@ export default function InstructionBlock({routine}: Props) {
             >
                 {routine === "Consigliere" && getConsiInstructionText()}
                 {routine === "Mafia" && getMafiaInstructionText()}
+                {routine == "Mafia Boss" && getMafiaBossInstructionText()}
             </Typography>
         </Box>
     )
