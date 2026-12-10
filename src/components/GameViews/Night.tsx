@@ -248,10 +248,10 @@ export default function NightView() {
                     onClick={() => {
                         // Perform the Night Routing
                         performNightRoutine(
-                            [], // Mafia Kills
+                            mafiaKilledPlayerIds, // Mafia Kills
                             null, // Assassin Kill
                             null, // Medic Save
-                            null, // Enforced Player
+                            enforcedPlayerId, // Enforced Player
                             bossSilencedPlayerId, // Silenced Player
                             consiCheckedPlayerId ? true : false, // Consi Check
                             false, // Whether the Assassin has shot
