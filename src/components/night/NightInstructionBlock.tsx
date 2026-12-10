@@ -20,6 +20,10 @@ function getBackgroundColor(routine: NightRoutine): string {
         return ("var(--mafia-boss)")
     }
 
+    if (routine == "Enforcer") {
+        return ("var(--enforcer)")
+    }
+
     return "white"
 }
 
@@ -57,6 +61,21 @@ function getMafiaBossInstructionText(): string {
     }
 }
 
+function getEnforcerInstructions(): string {
+
+    // Enforcer is Alive
+    if (playerRoleIsAlive("Enforcer")) {
+        return "Enforcer, who would you like to block from using their special ability?"
+    }
+
+    // Enforcer is Dead
+    if (!playerRoleIsAlive("Enforcer")) {
+        return "The Enforcer is dead!"
+    }
+
+    return ""
+}
+
 type Props = {
     routine: NightRoutine
 }
@@ -78,7 +97,8 @@ export default function InstructionBlock({routine}: Props) {
             >
                 {routine === "Consigliere" && getConsiInstructionText()}
                 {routine === "Mafia" && getMafiaInstructionText()}
-                {routine == "Mafia Boss" && getMafiaBossInstructionText()}
+                {routine === "Mafia Boss" && getMafiaBossInstructionText()}
+                {routine === "Enforcer" && getEnforcerInstructions()}
             </Typography>
         </Box>
     )

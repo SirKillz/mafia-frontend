@@ -25,6 +25,7 @@ import InstructionBlock from "../night/NightInstructionBlock";
 import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton";
 import MafiaKillButton from "../night/nightTableActionButtons/MafiaKillButton";
 import BossSilenceButton from "../night/nightTableActionButtons/BossSilenceButton";
+import EnforcerBlockButton from "../night/nightTableActionButtons/EnforcerBlockButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
@@ -43,6 +44,7 @@ type NightState = {
     consiCheckedPlayerId: string | null
     mafiaKilledPlayerIds: string[]
     bossSilencesPlayerId: string | null
+    enforcedPlayerId: string | null
 }
 
 // Night Actions Type Definition
@@ -50,6 +52,7 @@ type NightActions = {
     onConsiCheck: (playerId: string) => void
     onMafiaKill: (playerId: string) => void
     onBossSilence: (playerId: string) => void
+    onEnforcement: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -98,6 +101,23 @@ const buildNightActionCell = (
             />
         )
     }
+
+    // Enforcer Block Button
+    if (
+        routine === "Enforcer"
+        && playerRoleIsAlive("Enforcer")
+        && player.isAlive
+        && player.isInnocent
+    ) {
+        return (
+            <EnforcerBlockButton 
+                playerId={player.id}
+                enforcedPlayerId={nightState.enforcedPlayerId}
+                onEnforcement={actions.onEnforcement}
+            />
+        )
+    }
+
     return <></>
 }
 
@@ -170,13 +190,25 @@ export default function NightView() {
         setBossSilenceModalEnabled(true)
     }
 
+    // Enforcer Handling
+    const [enforcedPlayerId, setEnforcedPlayerId] = useState<null | string>(null);
+    const handleEnforcement = (playerId: string) => {
+        // Remove the enforced player for toggle of the same player
+        if (enforcedPlayerId && enforcedPlayerId === playerId) {
+            setEnforcedPlayerId(null);
+        } else {
+            setEnforcedPlayerId(playerId);
+        }
+    }
+
 
     // Night State Object for grouping
     // Allows for cleaner passing into the table builder functions
     const nightState: NightState = {
         consiCheckedPlayerId: consiCheckedPlayerId,
         mafiaKilledPlayerIds: mafiaKilledPlayerIds,
-        bossSilencesPlayerId: bossSilencedPlayerId
+        bossSilencesPlayerId: bossSilencedPlayerId,
+        enforcedPlayerId: enforcedPlayerId
     }
 
     // Night Actions Object Definition
@@ -185,7 +217,8 @@ export default function NightView() {
     const nightActions: NightActions = {
         onConsiCheck: handleConsiCheck,
         onMafiaKill: handleMafiaKill,
-        onBossSilence: handleBossSilence
+        onBossSilence: handleBossSilence,
+        onEnforcement: handleEnforcement
     }
 
     return (
