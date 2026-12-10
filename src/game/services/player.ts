@@ -201,8 +201,12 @@ function getPlayerById(id: string): Player | undefined {
     return PLAYERS.find(player => player.id === id);
 }
 
-function getPlayersByRole(role: Role) {
+function getPlayersByRole(role: Role): Player[] {
     return PLAYERS.filter(player => player.role === role);
+}
+
+function getPlayerByRole(role: Role): Player | undefined {
+    return PLAYERS.find(player => player.role === role);
 }
 
 function playerRoleIsAlive(role: Role): boolean {
@@ -254,6 +258,7 @@ export {
     getPlayerNames,
     getPlayerById,
     getPlayersByRole,
+    getPlayerByRole,
     playerRoleIsAlive,
     updatePlayerRoles,
     killPlayersByIds,

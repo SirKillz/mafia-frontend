@@ -3,7 +3,7 @@
 import { Box, Typography } from "@mui/material";
 
 import { GAME } from "@/game/objModules/mafiaGame";
-import { playerRoleIsAlive } from "@/game/services/player";
+import { playerRoleIsAlive, getPlayerByRole } from "@/game/services/player";
 import { NightRoutine } from "@/types/common";
 
 function getBackgroundColor(routine: NightRoutine): string {
@@ -22,6 +22,10 @@ function getBackgroundColor(routine: NightRoutine): string {
 
     if (routine == "Enforcer") {
         return ("var(--enforcer)")
+    }
+
+    if (routine === "Spy") {
+        return ("var(--spy)")
     }
 
     return "white"
@@ -76,11 +80,30 @@ function getEnforcerInstructions(): string {
     return ""
 }
 
-type Props = {
-    routine: NightRoutine
+function getSpyInstructions(enforcedPlayerId: string | null): string {
+
+    // Spy is Dead
+    if (!playerRoleIsAlive("Spy")) {
+        return "The Spy is dead!"
+    }
+
+    const spy = getPlayerByRole("Spy");
+
+    // Spy is alive and currently enforced
+    if (playerRoleIsAlive("Spy") && spy && spy.id === enforcedPlayerId) {
+        return "The Spy has been BLOCKED by the Enforcer!"
+    }
+
+    return "Spy, please choose a player you would like to investigate!"
+
 }
 
-export default function InstructionBlock({routine}: Props) {
+type Props = {
+    routine: NightRoutine
+    enforcedPlayerId: string | null
+}
+
+export default function InstructionBlock({routine, enforcedPlayerId}: Props) {
 
     return (
         <Box
@@ -99,6 +122,7 @@ export default function InstructionBlock({routine}: Props) {
                 {routine === "Mafia" && getMafiaInstructionText()}
                 {routine === "Mafia Boss" && getMafiaBossInstructionText()}
                 {routine === "Enforcer" && getEnforcerInstructions()}
+                {routine === "Spy" && getSpyInstructions(enforcedPlayerId)}
             </Typography>
         </Box>
     )

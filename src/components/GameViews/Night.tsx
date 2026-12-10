@@ -3,7 +3,7 @@
 import { GAME } from "@/game/objModules/mafiaGame";
 import { PLAYERS } from "@/game/objModules/players";
 import { Player } from "@/game/types/player";
-import { playerRoleIsAlive } from "@/game/services/player";
+import { playerRoleIsAlive, getPlayerByRole } from "@/game/services/player";
 import { performNightRoutine } from "@/game/services/game";
 
 import { useState } from "react";
@@ -26,12 +26,14 @@ import ConsiCheckButton from "../night/nightTableActionButtons/ConsiCheckButton"
 import MafiaKillButton from "../night/nightTableActionButtons/MafiaKillButton";
 import BossSilenceButton from "../night/nightTableActionButtons/BossSilenceButton";
 import EnforcerBlockButton from "../night/nightTableActionButtons/EnforcerBlockButton";
+import SpyCheckButton from "../night/nightTableActionButtons/SpyCheckButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
 // Pop Up Views
 import ConsiCheckResult from "../night/ConsiCheckResult";
 import BossSilenceModal from "../night/BossSilenceModal";
+import SpyCheckResults from "../night/SpyCheckResults";
 
 const nightTableHeaders = [
     "Player Name",
@@ -45,6 +47,7 @@ type NightState = {
     mafiaKilledPlayerIds: string[]
     bossSilencesPlayerId: string | null
     enforcedPlayerId: string | null
+    spyCheckedPlayerId: string | null
 }
 
 // Night Actions Type Definition
@@ -53,6 +56,7 @@ type NightActions = {
     onMafiaKill: (playerId: string) => void
     onBossSilence: (playerId: string) => void
     onEnforcement: (playerId: string) => void
+    onSpyCheck: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -115,6 +119,22 @@ const buildNightActionCell = (
                 playerId={player.id}
                 enforcedPlayerId={nightState.enforcedPlayerId}
                 onEnforcement={actions.onEnforcement}
+            />
+        )
+    }
+
+    // Spy Check Button
+    if (
+        routine === "Spy"
+        && playerRoleIsAlive("Spy")
+        && player.role !== "Spy"
+        && (getPlayerByRole("Spy") && getPlayerByRole("Spy")?.id !== nightState.enforcedPlayerId)
+    ) {
+        return (
+            <SpyCheckButton 
+                playerId={player.id}
+                spyCheckedPlayerId={nightState.spyCheckedPlayerId}
+                onSpyCheck={actions.onSpyCheck}
             />
         )
     }
@@ -209,6 +229,19 @@ export default function NightView() {
         }
     }
 
+    // Spy Handling
+    const [spyCheckedPlayerId, setSpyCheckedPlayerId] = useState<null | string>(null);
+    const [spyCheckModalEnabled, setSpyCheckModalEnabled] = useState(false);
+    const handleSpyCheck = (playerId: string) => {
+        // Toggle/Undo current spy check
+        if (spyCheckedPlayerId && playerId === spyCheckedPlayerId) {
+            setSpyCheckedPlayerId(null);
+        } else {
+            setSpyCheckedPlayerId(playerId);
+            setSpyCheckModalEnabled(true)
+        }
+    }
+
 
     // Night State Object for grouping
     // Allows for cleaner passing into the table builder functions
@@ -216,7 +249,8 @@ export default function NightView() {
         consiCheckedPlayerId: consiCheckedPlayerId,
         mafiaKilledPlayerIds: mafiaKilledPlayerIds,
         bossSilencesPlayerId: bossSilencedPlayerId,
-        enforcedPlayerId: enforcedPlayerId
+        enforcedPlayerId: enforcedPlayerId,
+        spyCheckedPlayerId: spyCheckedPlayerId
     }
 
     // Night Actions Object Definition
@@ -226,7 +260,8 @@ export default function NightView() {
         onConsiCheck: handleConsiCheck,
         onMafiaKill: handleMafiaKill,
         onBossSilence: handleBossSilence,
-        onEnforcement: handleEnforcement
+        onEnforcement: handleEnforcement,
+        onSpyCheck: handleSpyCheck
     }
 
     return (
@@ -237,7 +272,7 @@ export default function NightView() {
             >
                 <ViewTitle title={`Night: ${GAME.nightCount}`} color="white"/>
                 <RoleActionButtons onSetNightRoutine={handleNightRoutine}/>
-                {nightRoutine && <InstructionBlock routine={nightRoutine}/>}
+                {nightRoutine && <InstructionBlock routine={nightRoutine} enforcedPlayerId={nightState.enforcedPlayerId}/>}
                 <CommonTable
                     headers={nightTableHeaders}
                 >
@@ -284,6 +319,14 @@ export default function NightView() {
                     onClose={() => setBossSilenceModalEnabled(false)}
                 />
             ))}
+
+            {/* Spy Check Results */}
+            {(spyCheckedPlayerId && spyCheckModalEnabled) && (
+                <SpyCheckResults 
+                    playerId={spyCheckedPlayerId}
+                    onClose={() => setSpyCheckModalEnabled(false)}
+                />
+            )}
 
         </>
     )
