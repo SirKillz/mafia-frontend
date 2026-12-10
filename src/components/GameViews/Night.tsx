@@ -97,6 +97,7 @@ const buildNightActionCell = (
         return (
             <BossSilenceButton
                 playerId={player.id}
+                bossSilencedPlayerId={nightState.bossSilencesPlayerId}
                 onBossSilence={actions.onBossSilence}
             />
         )
@@ -186,8 +187,15 @@ export default function NightView() {
     const [bossSilencedPlayerId, setBossSilencesPlayerId] = useState<null | string>(null);
     const [bossSilenceModalEnabled, setBossSilenceModalEnabled] = useState(false);
     const handleBossSilence = (playerId: string) => {
-        setBossSilencesPlayerId(playerId)
-        setBossSilenceModalEnabled(true)
+
+        // Toggle/undo
+        if (playerId === bossSilencedPlayerId) {
+            setBossSilencesPlayerId(null);
+        } else {
+            setBossSilencesPlayerId(playerId)
+            setBossSilenceModalEnabled(true)
+        }
+        
     }
 
     // Enforcer Handling
@@ -244,7 +252,7 @@ export default function NightView() {
                             null, // Assassin Kill
                             null, // Medic Save
                             null, // Enforced Player
-                            null, // Silenced Player
+                            bossSilencedPlayerId, // Silenced Player
                             consiCheckedPlayerId ? true : false, // Consi Check
                             false, // Whether the Assassin has shot
                             null // Spy Checked Player
