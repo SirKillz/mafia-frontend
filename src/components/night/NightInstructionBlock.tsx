@@ -33,6 +33,10 @@ function getBackgroundColor(routine: NightRoutine): string {
         return "var(--medic)"
     }
 
+    if (routine === "Assassin") {
+        return ("var(--assassin)")
+    }
+
     return "white"
 }
 
@@ -120,6 +124,28 @@ function getMedicInstructions(enforcedPlayerId: string | null): string {
     return "Medic, please choose a player you would like to save!"
 }
 
+function getAssassinInstructions(enforcedPlayerId: string | null): string {
+
+    // Assassin is Dead
+    if (!playerRoleIsAlive("Assassin")) {
+        return "The Assassin is dead!"
+    }
+
+    // Assassin has already shot
+    if (GAME.assassinHasShot) {
+        return "The Assassin has already used their 1 shot!"
+    }
+
+    const assassin = getPlayerByRole("Assassin");
+
+    // Assassin is alive and currently enforced
+    if (playerRoleIsAlive("Assassin") && assassin && assassin.id === enforcedPlayerId) {
+        return "The Assassin has been BLOCKED by the Enforcer!"
+    }
+
+    return "Assassin, would you like to use your 1 shot to assassinate a player?"
+}
+
 type Props = {
     routine: NightRoutine
     enforcedPlayerId: string | null
@@ -146,6 +172,7 @@ export default function InstructionBlock({routine, enforcedPlayerId}: Props) {
                 {routine === "Enforcer" && getEnforcerInstructions()}
                 {routine === "Spy" && getSpyInstructions(enforcedPlayerId)}
                 {routine === "Medic" && getMedicInstructions(enforcedPlayerId)}
+                {routine === "Assassin" && getAssassinInstructions(enforcedPlayerId)}
             </Typography>
         </Box>
     )

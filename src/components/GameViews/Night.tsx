@@ -28,6 +28,7 @@ import BossSilenceButton from "../night/nightTableActionButtons/BossSilenceButto
 import EnforcerBlockButton from "../night/nightTableActionButtons/EnforcerBlockButton";
 import SpyCheckButton from "../night/nightTableActionButtons/SpyCheckButton";
 import MedicSaveButton from "../night/MedicSaveButton";
+import AssassinShootButton from "../night/nightTableActionButtons/AssassinShootButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
@@ -50,6 +51,7 @@ type NightState = {
     enforcedPlayerId: string | null
     spyCheckedPlayerId: string | null
     medicSavedPlayerId: string | null
+    assassinShotPlayerId: string | null
 }
 
 // Night Actions Type Definition
@@ -60,6 +62,7 @@ type NightActions = {
     onEnforcement: (playerId: string) => void
     onSpyCheck: (playerId: string) => void
     onMedicSave: (playerId: string) => void
+    onAssassinShot: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -153,6 +156,23 @@ const buildNightActionCell = (
                 playerId={player.id}
                 medicSavedPlayerId={nightState.medicSavedPlayerId}
                 onMedicSave={actions.onMedicSave}
+            />
+        )
+    }
+
+    // Assassin Shot Button
+    if (
+        routine === "Assassin"
+        && playerRoleIsAlive("Assassin")
+        && player.role !== "Assassin"
+        && !GAME.assassinHasShot
+        && (getPlayerByRole("Assassin") && getPlayerByRole("Assassin")?.id !== nightState.enforcedPlayerId)
+    ) {
+        return (
+            <AssassinShootButton 
+                playerId={player.id}
+                assassinShotPlayerId={nightState.assassinShotPlayerId}
+                onAssassinShot={actions.onAssassinShot}
             />
         )
     }
@@ -271,6 +291,17 @@ export default function NightView() {
         }
     }
 
+    // Assassin Shot Handling
+    const [assassinShotPlayerId, setAssassinShotPlayerId] = useState<null|string>(null);
+    const handleAssassinShot = (playerId: string) => {
+        // Toggle/Undo
+        if (assassinShotPlayerId && playerId === assassinShotPlayerId) {
+            setAssassinShotPlayerId(null);
+        } else {
+            setAssassinShotPlayerId(playerId)
+        }
+    }
+
 
     // Night State Object for grouping
     // Allows for cleaner passing into the table builder functions
@@ -280,7 +311,8 @@ export default function NightView() {
         bossSilencesPlayerId: bossSilencedPlayerId,
         enforcedPlayerId: enforcedPlayerId,
         spyCheckedPlayerId: spyCheckedPlayerId,
-        medicSavedPlayerId: medicSavedPlayerId
+        medicSavedPlayerId: medicSavedPlayerId,
+        assassinShotPlayerId: assassinShotPlayerId
     }
 
     // Night Actions Object Definition
@@ -292,7 +324,8 @@ export default function NightView() {
         onBossSilence: handleBossSilence,
         onEnforcement: handleEnforcement,
         onSpyCheck: handleSpyCheck,
-        onMedicSave: handleMedicSave
+        onMedicSave: handleMedicSave,
+        onAssassinShot: handleAssassinShot
     }
 
     return (
@@ -315,12 +348,12 @@ export default function NightView() {
                         // Perform the Night Routing
                         performNightRoutine(
                             mafiaKilledPlayerIds, // Mafia Kills
-                            null, // Assassin Kill
+                            assassinShotPlayerId, // Assassin Kill
                             medicSavedPlayerId, // Medic Save
                             enforcedPlayerId, // Enforced Player
                             bossSilencedPlayerId, // Silenced Player
                             consiCheckedPlayerId ? true : false, // Consi Check
-                            false, // Whether the Assassin has shot
+                            assassinShotPlayerId ? true : false, // Whether the Assassin has shot
                             spyCheckedPlayerId // Spy Checked Player
                         )
                         updateView("Day");
