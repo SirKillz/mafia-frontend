@@ -6,6 +6,7 @@ import { GAME } from "@/game/objModules/mafiaGame";
 import { playerRoleIsAlive, getPlayerByRole } from "@/game/services/player";
 import { NightRoutine } from "@/types/common";
 
+// Control the color of the instructions block
 function getBackgroundColor(routine: NightRoutine): string {
 
     if (routine === "Consigliere") {
@@ -26,6 +27,10 @@ function getBackgroundColor(routine: NightRoutine): string {
 
     if (routine === "Spy") {
         return ("var(--spy)")
+    }
+
+    if (routine === "Medic") {
+        return "var(--medic)"
     }
 
     return "white"
@@ -98,6 +103,23 @@ function getSpyInstructions(enforcedPlayerId: string | null): string {
 
 }
 
+function getMedicInstructions(enforcedPlayerId: string | null): string {
+
+    // Medic is Dead
+    if (!playerRoleIsAlive("Medic")) {
+        return "The Medic is dead!"
+    }
+
+    const medic = getPlayerByRole("Medic");
+
+    // Medic is alive and currently enforced
+    if (playerRoleIsAlive("Medic") && medic && medic.id === enforcedPlayerId) {
+        return "The Medic has been BLOCKED by the Enforcer!"
+    }
+
+    return "Medic, please choose a player you would like to save!"
+}
+
 type Props = {
     routine: NightRoutine
     enforcedPlayerId: string | null
@@ -123,6 +145,7 @@ export default function InstructionBlock({routine, enforcedPlayerId}: Props) {
                 {routine === "Mafia Boss" && getMafiaBossInstructionText()}
                 {routine === "Enforcer" && getEnforcerInstructions()}
                 {routine === "Spy" && getSpyInstructions(enforcedPlayerId)}
+                {routine === "Medic" && getMedicInstructions(enforcedPlayerId)}
             </Typography>
         </Box>
     )

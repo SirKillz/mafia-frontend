@@ -27,6 +27,7 @@ import MafiaKillButton from "../night/nightTableActionButtons/MafiaKillButton";
 import BossSilenceButton from "../night/nightTableActionButtons/BossSilenceButton";
 import EnforcerBlockButton from "../night/nightTableActionButtons/EnforcerBlockButton";
 import SpyCheckButton from "../night/nightTableActionButtons/SpyCheckButton";
+import MedicSaveButton from "../night/MedicSaveButton";
 
 import useGameViewStore from "@/store/gameViewStore";
 
@@ -48,6 +49,7 @@ type NightState = {
     bossSilencesPlayerId: string | null
     enforcedPlayerId: string | null
     spyCheckedPlayerId: string | null
+    medicSavedPlayerId: string | null
 }
 
 // Night Actions Type Definition
@@ -57,6 +59,7 @@ type NightActions = {
     onBossSilence: (playerId: string) => void
     onEnforcement: (playerId: string) => void
     onSpyCheck: (playerId: string) => void
+    onMedicSave: (playerId: string) => void
 }
 
 const buildNightActionCell = (
@@ -135,6 +138,21 @@ const buildNightActionCell = (
                 playerId={player.id}
                 spyCheckedPlayerId={nightState.spyCheckedPlayerId}
                 onSpyCheck={actions.onSpyCheck}
+            />
+        )
+    }
+
+    // Medic Save Button
+    if (
+        routine === "Medic"
+        && playerRoleIsAlive("Medic")
+        && (getPlayerByRole("Medic") && getPlayerByRole("Medic")?.id !== nightState.enforcedPlayerId)
+    ) {
+        return (
+            <MedicSaveButton 
+                playerId={player.id}
+                medicSavedPlayerId={nightState.medicSavedPlayerId}
+                onMedicSave={actions.onMedicSave}
             />
         )
     }
@@ -242,6 +260,17 @@ export default function NightView() {
         }
     }
 
+    // Medic Handling
+    const [medicSavedPlayerId, setMedicSavedPlayerId] = useState<null | string>(null);
+    const handleMedicSave = (playerId: string) => {
+        // Toggle/undo medic save
+        if (medicSavedPlayerId && playerId === medicSavedPlayerId) {
+            setMedicSavedPlayerId(null)
+        } else {
+            setMedicSavedPlayerId(playerId)
+        }
+    }
+
 
     // Night State Object for grouping
     // Allows for cleaner passing into the table builder functions
@@ -250,7 +279,8 @@ export default function NightView() {
         mafiaKilledPlayerIds: mafiaKilledPlayerIds,
         bossSilencesPlayerId: bossSilencedPlayerId,
         enforcedPlayerId: enforcedPlayerId,
-        spyCheckedPlayerId: spyCheckedPlayerId
+        spyCheckedPlayerId: spyCheckedPlayerId,
+        medicSavedPlayerId: medicSavedPlayerId
     }
 
     // Night Actions Object Definition
@@ -261,7 +291,8 @@ export default function NightView() {
         onMafiaKill: handleMafiaKill,
         onBossSilence: handleBossSilence,
         onEnforcement: handleEnforcement,
-        onSpyCheck: handleSpyCheck
+        onSpyCheck: handleSpyCheck,
+        onMedicSave: handleMedicSave
     }
 
     return (
@@ -285,12 +316,12 @@ export default function NightView() {
                         performNightRoutine(
                             mafiaKilledPlayerIds, // Mafia Kills
                             null, // Assassin Kill
-                            null, // Medic Save
+                            medicSavedPlayerId, // Medic Save
                             enforcedPlayerId, // Enforced Player
                             bossSilencedPlayerId, // Silenced Player
                             consiCheckedPlayerId ? true : false, // Consi Check
                             false, // Whether the Assassin has shot
-                            null // Spy Checked Player
+                            spyCheckedPlayerId // Spy Checked Player
                         )
                         updateView("Day");
                     }}
