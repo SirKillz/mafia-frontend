@@ -356,7 +356,7 @@ export default function NightView() {
                             assassinShotPlayerId ? true : false, // Whether the Assassin has shot
                             spyCheckedPlayerId // Spy Checked Player
                         )
-                        updateView("Day");
+                        updateView("Night Results");
                     }}
                     variant="contained"
                     sx={{

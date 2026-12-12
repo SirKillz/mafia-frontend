@@ -6,6 +6,7 @@ import PlayerEntryView from "@/components/GameViews/PlayerEntry"
 import RoleEntryView from "@/components/GameViews/RoleEntry"
 import DaytimeView from "@/components/GameViews/Day"
 import NightView from "@/components/GameViews/Night"
+import NightResultsView from "@/components/GameViews/NightResults"
 
 export default function Game() {
 
@@ -21,6 +22,8 @@ export default function Game() {
                 return <DaytimeView />
             case "Night":
                 return <NightView />
+            case "Night Results":
+                return <NightResultsView />
             default:
                 return <></>
         }
